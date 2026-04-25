@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Lincoln Lancers Track & Field</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #0d2b1a;
+    --green:      #1a5c32;
+    --green-mid:  #236b3a;
+    --green-light:#2d8a4a;
+    --gold:       #f0a500;
+    --gold-light: #ffc93c;
+    --white:      #f9f7f0;
+    --gray:       #8aaa90;
+    --card:       #163322;
+    --card2:      #1e4030;
+    --border:     rgba(240,165,0,0.25);
+    --radius:     12px;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Barlow',sans-serif; background:var(--green-dark); color:var(--white);
+    min-height:100vh; max-width:430px; margin:0 auto; overflow-x:hidden; }
+
+  /* SPLASH */
+  #splash { position:fixed; inset:0;
+    background:linear-gradient(160deg,#0d2b1a 0%,#1a5c32 55%,#0d2b1a 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    z-index:9999; gap:12px; transition:opacity .5s; }
+  #splash.fade { opacity:0; pointer-events:none; }
+  .splash-icon { font-size:56px; animation:bob 1.4s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+  .splash-name { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:28px;
+    color:var(--gold); text-transform:uppercase; letter-spacing:3px; }
+  .splash-sub { font-size:12px; color:var(--gray); text-transform:uppercase; letter-spacing:2px; }
+  .splash-bar-wrap { width:180px; height:4px; background:rgba(255,255,255,.1);
+    border-radius:2px; overflow:hidden; margin-top:8px; }
+  .splash-bar { height:100%; width:0%; background:var(--gold); border-radius:2px; transition:width .15s; }
+  .splash-status { font-size:11px; color:var(--gray); min-height:16px; }
+
+  /* TOP BAR */
+  .topbar { background:linear-gradient(90deg,#0d2b1a,#1a5c32);
+    border-bottom:2px solid var(--gold); padding:12px 16px;
+    display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:100; }
+  .topbar-brand { display:flex; align-items:center; gap:10px; }
+  .lancer-icon { font-size:24px; }
+  .brand-name { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:18px;
+    color:var(--gold); text-transform:uppercase; letter-spacing:1px; line-height:1; }
+  .brand-sub { font-size:10px; color:var(--gray); text-transform:uppercase; letter-spacing:1.5px; }
+  .topbar-right { display:flex; align-items:center; gap:8px; }
+  .meet-pill { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:11px;
+    background:var(--gold); color:#0d2b1a; border-radius:20px; padding:5px 12px;
+    cursor:pointer; text-transform:uppercase; letter-spacing:.5px; white-space:nowrap; }
+  .login-btn { background:rgba(255,255,255,.08); border:1px solid var(--border);
+    border-radius:8px; padding:5px 9px; color:var(--gray); font-size:14px; cursor:pointer; }
+  .login-btn.authed { color:var(--gold); border-color:var(--gold); }
+
+  /* NAV */
+  .navbar { position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:430px;
+    background:linear-gradient(90deg,#0d2b1a,#163322,#0d2b1a);
+    border-top:2px solid var(--border); display:flex; z-index:100; }
+  .nav-item { flex:1; display:flex; flex-direction:column; align-items:center;
+    padding:8px 4px 10px; cursor:pointer; border:none; background:none;
+    color:var(--gray); transition:all .15s; }
+  .nav-item.active { color:var(--gold); }
+  .nav-icon { font-size:18px; margin-bottom:2px; }
+  .nav-label { font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.5px; }
+
+  /* SCREENS */
+  .content { padding:0 0 80px; }
+  .screen { display:none; } .screen.active { display:block; }
+
+  /* HERO */
+  .hero { background:linear-gradient(135deg,#236b3a 0%,#0d2b1a 70%);
+    padding:20px 16px 16px; border-bottom:1px solid var(--border);
+    position:relative; overflow:hidden; }
+  .hero::before { content:'⚡'; position:absolute; right:16px; top:50%;
+    transform:translateY(-50%); font-size:90px; opacity:.07; }
+  .hero-label { font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700;
+    text-transform:uppercase; letter-spacing:2px; color:var(--gold); margin-bottom:4px; }
+  .hero-title { font-family:'Barlow Condensed',sans-serif; font-size:30px; font-weight:900;
+    text-transform:uppercase; line-height:1; color:var(--white); margin-bottom:4px; }
+  .hero-sub { font-size:13px; color:var(--gray); }
+
+  /* STATS */
+  .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:14px 16px; }
+  .stat-card { background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:14px; text-align:center; }
+  .stat-num { font-family:'Barlow Condensed',sans-serif; font-size:38px; font-weight:900;
+    color:var(--gold); line-height:1; }
+  .stat-label { font-size:11px; color:var(--gray); text-transform:uppercase;
+    letter-spacing:1px; margin-top:2px; }
+
+  /* SECTION */
+  .section { padding:0 16px 12px; }
+  .section-header { display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:10px; padding-top:4px; }
+  .section-title { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:800;
+    text-transform:uppercase; letter-spacing:2px; color:var(--gold); }
+  .see-all { font-size:11px; color:var(--gray); cursor:pointer;
+    text-transform:uppercase; letter-spacing:1px; }
+
+  /* ROSTER */
+  .search-bar { padding:12px 16px 8px; display:flex; gap:8px; }
+  .search-input { flex:1; background:var(--card); border:1px solid var(--border);
+    border-radius:8px; padding:10px 14px; color:var(--white);
+    font-family:'Barlow',sans-serif; font-size:14px; outline:none; }
+  .search-input::placeholder { color:var(--gray); }
+  .search-input:focus { border-color:var(--gold); }
+  .filter-btn { background:var(--card); border:1px solid var(--border); border-radius:8px;
+    padding:10px 14px; color:var(--white); font-family:'Barlow Condensed',sans-serif;
+    font-weight:700; font-size:12px; text-transform:uppercase; cursor:pointer;
+    white-space:nowrap; transition:all .15s; }
+  .filter-btn.active { background:var(--gold); color:#0d2b1a; border-color:var(--gold); }
+  .divider-label { padding:8px 16px 4px; font-family:'Barlow Condensed',sans-serif;
+    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:var(--gray); }
+  .athlete-item { display:flex; align-items:center; padding:12px 16px;
+    border-bottom:1px solid rgba(255,255,255,.05); cursor:pointer; gap:12px; }
+  .athlete-item:active { background:rgba(240,165,0,.06); }
+  .athlete-avatar { width:40px; height:40px; border-radius:50%; display:flex;
+    align-items:center; justify-content:center;
+    font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:16px; flex-shrink:0; }
+  .avatar-g { background:rgba(240,165,0,.15); color:var(--gold); border:1.5px solid rgba(240,165,0,.35); }
+  .avatar-b { background:rgba(45,138,74,.25); color:#6dcc8a; border:1.5px solid rgba(45,138,74,.4); }
+  .athlete-info { flex:1; min-width:0; }
+  .athlete-name { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:16px; text-transform:uppercase; }
+  .athlete-events { font-size:11px; color:var(--gray); margin-top:1px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .athlete-pr-count { font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; color:var(--gold); }
+  .chevron { color:var(--gray); font-size:14px; }
+
+  /* EVENTS */
+  .event-tab-list { display:flex; overflow-x:auto; gap:8px; padding:12px 16px; scrollbar-width:none; }
+  .event-tab-list::-webkit-scrollbar { display:none; }
+  .event-tab { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:12px;
+    text-transform:uppercase; background:var(--card); border:1px solid var(--border);
+    border-radius:20px; padding:6px 14px; color:var(--gray); cursor:pointer;
+    white-space:nowrap; transition:all .15s; }
+  .event-tab.active { background:var(--gold); color:#0d2b1a; border-color:var(--gold); }
+  .event-athlete-row { display:flex; align-items:center; padding:12px 16px;
+    border-bottom:1px solid rgba(255,255,255,.05); gap:12px; cursor:pointer; }
+  .event-athlete-row:active { background:rgba(240,165,0,.06); }
+  .rank-num { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:20px;
+    width:28px; text-align:center; flex-shrink:0; color:var(--gray); }
+  .rank-num.gold{color:var(--gold);} .rank-num.silver{color:#c0c0c0;} .rank-num.bronze{color:#cd7f32;}
+  .event-mark { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:18px;
+    text-align:right; margin-left:auto; flex-shrink:0; }
+
+  /* ENTRY */
+  .entry-event-btn { display:flex; align-items:center; padding:14px 16px;
+    border-bottom:1px solid rgba(255,255,255,.05); cursor:pointer; gap:12px; }
+  .entry-event-btn:active { background:rgba(240,165,0,.06); }
+  .entry-event-name { font-family:'Barlow Condensed',sans-serif; font-weight:800;
+    font-size:16px; text-transform:uppercase; flex:1; }
+  .entry-count { font-size:12px; color:var(--gray); }
+  .entry-row { display:flex; align-items:center; padding:10px 16px;
+    border-bottom:1px solid rgba(255,255,255,.05); gap:10px; }
+  .entry-name { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px;
+    text-transform:uppercase; flex:1; }
+  .entry-input { background:var(--card); border:1px solid var(--border); border-radius:6px;
+    padding:6px 10px; color:var(--white); font-family:'Barlow Condensed',sans-serif;
+    font-size:16px; font-weight:700; width:90px; text-align:center; outline:none; }
+  .entry-input:focus { border-color:var(--gold); }
+  .entry-locked { font-size:13px; color:var(--gray); text-align:center; padding:36px 24px 16px; line-height:1.7; }
+
+  /* MODALS */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.88);
+    z-index:200; overflow-y:auto; }
+  .modal-overlay.open { display:block; }
+  .modal { background:var(--green-dark); min-height:100vh; animation:slideUp .22s ease; }
+  @keyframes slideUp { from{transform:translateY(28px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal-header { background:linear-gradient(135deg,#236b3a 0%,#0d2b1a 100%);
+    padding:16px; border-bottom:2px solid var(--gold);
+    display:flex; align-items:flex-start; gap:14px; }
+  .back-btn { background:rgba(255,255,255,.1); border:none; color:var(--white);
+    width:36px; height:36px; border-radius:8px; font-size:18px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
+  .modal-athlete-name { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900;
+    text-transform:uppercase; color:var(--white); line-height:1; }
+  .modal-athlete-gender { font-size:12px; color:var(--gold); text-transform:uppercase;
+    letter-spacing:1px; margin-top:3px; }
+  .modal-big-avatar { width:56px; height:56px; border-radius:50%; display:flex;
+    align-items:center; justify-content:center;
+    font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:22px; flex-shrink:0; }
+
+  /* RESULT CARDS */
+  .event-result-card { margin:0 16px 10px; background:var(--card);
+    border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .event-result-header { background:rgba(240,165,0,.08); padding:10px 14px;
+    font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:13px;
+    text-transform:uppercase; letter-spacing:1px; color:var(--gold);
+    border-bottom:1px solid var(--border); }
+  .result-row { display:flex; align-items:center; padding:10px 14px;
+    border-bottom:1px solid rgba(255,255,255,.04); }
+  .result-row:last-child { border-bottom:none; }
+  .result-meet { font-size:11px; color:var(--gray); text-transform:uppercase;
+    letter-spacing:.5px; width:70px; flex-shrink:0; }
+  .result-mark { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:18px; flex:1; }
+  .result-mark.pr { color:var(--gold); }
+  .pr-badge { font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:800;
+    background:var(--gold); color:#0d2b1a; border-radius:4px; padding:2px 6px; text-transform:uppercase; }
+
+  /* PR FEED */
+  .pr-item { display:flex; align-items:center; padding:10px 16px;
+    border-bottom:1px solid rgba(255,255,255,.05); gap:10px; cursor:pointer; }
+  .pr-item:active { background:rgba(240,165,0,.06); }
+  .pr-star { font-size:18px; }
+  .pr-info { flex:1; min-width:0; }
+  .pr-athlete { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:15px; text-transform:uppercase; }
+  .pr-event { font-size:12px; color:var(--gray); margin-top:1px; }
+  .pr-mark { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:18px;
+    color:var(--gold); flex-shrink:0; }
+
+  /* SAVE BTN */
+  .save-btn { margin:16px; width:calc(100% - 32px); background:var(--gold); color:#0d2b1a;
+    border:none; border-radius:10px; padding:15px;
+    font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:900;
+    text-transform:uppercase; letter-spacing:1px; cursor:pointer; transition:all .15s; }
+  .save-btn:active { transform:scale(.98); }
+  .save-btn:disabled { background:var(--card2); color:var(--gray); cursor:not-allowed; }
+
+  /* LOGIN */
+  #login-modal { position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:300;
+    display:none; align-items:center; justify-content:center; }
+  #login-modal.open { display:flex; }
+  .login-box { background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:28px 24px; width:calc(100% - 48px); max-width:360px; }
+  .login-title { font-family:'Barlow Condensed',sans-serif; font-size:24px; font-weight:900;
+    text-transform:uppercase; color:var(--gold); margin-bottom:4px; }
+  .login-sub { font-size:12px; color:var(--gray); margin-bottom:20px; }
+  .login-field { margin-bottom:14px; }
+  .login-label { font-size:11px; color:var(--gray); text-transform:uppercase;
+    letter-spacing:1px; margin-bottom:6px; display:block; }
+  .login-input { width:100%; background:var(--green-dark); border:1px solid var(--border);
+    border-radius:8px; padding:12px 14px; color:var(--white);
+    font-family:'Barlow',sans-serif; font-size:15px; outline:none; }
+  .login-input:focus { border-color:var(--gold); }
+  .login-submit { width:100%; background:var(--gold); color:#0d2b1a; border:none;
+    border-radius:10px; padding:14px; font-family:'Barlow Condensed',sans-serif;
+    font-size:16px; font-weight:900; text-transform:uppercase; cursor:pointer; margin-top:6px; }
+  .login-cancel { width:100%; background:none; color:var(--gray); border:none;
+    padding:10px; font-family:'Barlow',sans-serif; font-size:14px; cursor:pointer; margin-top:4px; }
+  .login-err { color:#ff6b6b; font-size:12px; margin-top:8px; min-height:16px; }
+
+  /* MISC */
+  .toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%);
+    background:var(--gold); color:#0d2b1a; padding:12px 24px; border-radius:30px;
+    font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:14px;
+    text-transform:uppercase; z-index:999; opacity:0; transition:opacity .3s; pointer-events:none; }
+  .toast.show { opacity:1; }
+  .empty-state { text-align:center; padding:40px 20px; color:var(--gray); font-size:14px; }
+  .empty-icon { font-size:40px; margin-bottom:10px; }
+  .spinner { display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,.2);
+    border-top-color:#0d2b1a; border-radius:50%; animation:spin .7s linear infinite; vertical-align:middle; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-icon">🏃</div>
+  <div class="splash-name">Lincoln Lancers</div>
+  <div class="splash-sub">Track &amp; Field · 2026</div>
+  <div class="splash-bar-wrap"><div class="splash-bar" id="splash-bar"></div></div>
+  <div class="splash-status" id="splash-status">Starting…</div>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <span class="lancer-icon">🏃</span>
+    <div>
+      <div class="brand-name">Lincoln Lancers</div>
+      <div class="brand-sub">Track &amp; Field · 2026</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="login-btn" id="login-btn" onclick="openLoginModal()">🔒</button>
+    <div class="meet-pill" onclick="showScreen('meets')">⚡ <span id="active-meet-label">—</span></div>
+  </div>
+</div>
+
+<div class="content">
+  <!-- DASHBOARD -->
+  <div class="screen active" id="screen-dashboard">
+    <div class="hero">
+      <div class="hero-label">🏆 Active Meet</div>
+      <div class="hero-title" id="hero-meet-name">Loading…</div>
+      <div class="hero-sub" id="hero-meet-detail"></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num" id="stat-girls">—</div><div class="stat-label">Girls Athletes</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-boys">—</div><div class="stat-label">Boys Athletes</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-prs">—</div><div class="stat-label">PRs This Meet</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-meets">—</div><div class="stat-label">Meets Done</div></div>
+    </div>
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">⭐ Recent PRs</div>
+        <div class="see-all" onclick="showScreen('roster')">Roster →</div>
+      </div>
+      <div id="pr-feed"></div>
+    </div>
+  </div>
+
+  <!-- ROSTER -->
+  <div class="screen" id="screen-roster">
+    <div class="search-bar">
+      <input class="search-input" id="roster-search" placeholder="Search athletes…" oninput="renderRoster()">
+      <button class="filter-btn active" id="filter-all" onclick="setFilter('all')">All</button>
+      <button class="filter-btn" id="filter-g" onclick="setFilter('G')">Girls</button>
+      <button class="filter-btn" id="filter-b" onclick="setFilter('B')">Boys</button>
+    </div>
+    <div id="roster-list"></div>
+  </div>
+
+  <!-- EVENTS -->
+  <div class="screen" id="screen-events">
+    <div class="event-tab-list" id="event-tabs"></div>
+    <div id="event-athletes-list"></div>
+  </div>
+
+  <!-- ENTRY -->
+  <div class="screen" id="screen-entry">
+    <div class="hero" style="padding:14px 16px;">
+      <div class="hero-label">Results Entry</div>
+      <div class="hero-title" id="entry-meet-name">—</div>
+      <div class="hero-sub" id="entry-auth-status">Sign in as coach to enter results</div>
+    </div>
+    <div id="entry-event-list"></div>
+  </div>
+
+  <!-- MEETS -->
+  <div class="screen" id="screen-meets">
+    <div class="hero" style="padding:14px 16px;">
+      <div class="hero-label">2026 Season</div>
+      <div class="hero-title">Schedule</div>
+      <div class="hero-sub">Coaches: tap a meet to make it active</div>
+    </div>
+    <div id="meets-list"></div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <button class="nav-item active" onclick="showScreen('dashboard')" id="nav-dashboard">
+    <div class="nav-icon">🏠</div><div class="nav-label">Dashboard</div>
+  </button>
+  <button class="nav-item" onclick="showScreen('roster')" id="nav-roster">
+    <div class="nav-icon">👥</div><div class="nav-label">Roster</div>
+  </button>
+  <button class="nav-item" onclick="showScreen('events')" id="nav-events">
+    <div class="nav-icon">🏁</div><div class="nav-label">Events</div>
+  </button>
+  <button class="nav-item" onclick="showScreen('entry')" id="nav-entry">
+    <div class="nav-icon">✏️</div><div class="nav-label">Entry</div>
+  </button>
+  <button class="nav-item" onclick="showScreen('meets')" id="nav-meets">
+    <div class="nav-icon">📅</div><div class="nav-label">Meets</div>
+  </button>
+</div>
+
+<!-- ATHLETE MODAL -->
+<div class="modal-overlay" id="athlete-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="back-btn" onclick="closeModal('athlete-modal')">←</button>
+      <div style="flex:1">
+        <div class="modal-athlete-name" id="modal-name"></div>
+        <div class="modal-athlete-gender" id="modal-gender"></div>
+      </div>
+      <div class="modal-big-avatar" id="modal-avatar"></div>
+    </div>
+    <div style="padding:14px 0;" id="modal-results"></div>
+  </div>
+</div>
+
+<!-- ENTRY EVENT MODAL -->
+<div class="modal-overlay" id="entry-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="back-btn" onclick="closeModal('entry-modal')">←</button>
+      <div style="flex:1">
+        <div class="modal-athlete-name" id="entry-modal-event"></div>
+        <div class="modal-athlete-gender" id="entry-modal-meet"></div>
+      </div>
+    </div>
+    <div id="entry-modal-rows"></div>
+    <button class="save-btn" id="save-btn" onclick="saveEntries()">✓ Save Results</button>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div id="login-modal">
+  <div class="login-box">
+    <div class="login-title">Coach Login</div>
+    <div class="login-sub">Sign in to enter and save results</div>
+    <div class="login-field">
+      <label class="login-label">Email</label>
+      <input class="login-input" id="login-email" type="email" placeholder="coach@lincoln.edu" autocomplete="email">
+    </div>
+    <div class="login-field">
+      <label class="login-label">Password</label>
+      <input class="login-input" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <button class="login-submit" id="login-submit" onclick="doLogin()">Sign In</button>
+    <button class="login-cancel" onclick="closeLoginModal()">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Supabase — loaded synchronously so it's ready before the script block below runs -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.js"></script>
+
+<script>
+const SUPABASE_URL = 'https://uhodshjaiumyutiimktg.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVob2RzaGphaXVteXV0aWlta3RnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwODY0NTYsImV4cCI6MjA5MjY2MjQ1Nn0.e1Ay5pA6xgU4ta9_HMQ6mWrOFCsiphpd8S9jIjegnK8';
+
+let db, ATHLETES=[], MEETS=[], EVENTS=[], ALL_RESULTS=[];
+let activeMeet=null, currentUser=null;
+let rosterFilter='all', currentEventTab=null;
+let entryAthletes=[], entryEventId=null, entryMeetId=null;
+
+// Initialize as soon as this script block runs (Supabase is already loaded above)
+db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function setProgress(pct, msg) {
+  document.getElementById('splash-bar').style.width = pct + '%';
+  document.getElementById('splash-status').textContent = msg;
+}
+
+async function init() {
+  try {
+    setProgress(15, 'Loading meets…');     await loadMeets();
+    setProgress(35, 'Loading athletes…'); await loadAthletes();
+    setProgress(58, 'Loading events…');   await loadEvents();
+    setProgress(78, 'Loading results…');  await loadResults();
+    setProgress(92, 'Checking login…');   await checkSession();
+    setProgress(100, 'Ready!');
+
+    // Live updates — wrapped in try/catch for mobile browser compatibility
+    try {
+      db.channel('results-live')
+        .on('postgres_changes', {event:'*', schema:'public', table:'results'}, async () => {
+          await loadResults();
+          renderDashboard();
+          if (document.getElementById('screen-events').classList.contains('active')) renderEventAthletes();
+        }).subscribe();
+      db.channel('meets-live')
+        .on('postgres_changes', {event:'UPDATE', schema:'public', table:'meets'}, async () => {
+          await loadMeets(); renderMeets(); renderDashboard();
+        }).subscribe();
+    } catch(e) {
+      console.warn('Realtime unavailable (browser limitation):', e.message);
+      // App works fine without live updates — coaches just pull-to-refresh
+    }
+
+    setTimeout(() => {
+      document.getElementById('splash').classList.add('fade');
+      setTimeout(() => document.getElementById('splash').style.display='none', 500);
+    }, 400);
+
+    renderDashboard();
+    renderRoster();
+  } catch(e) {
+    document.getElementById('splash-status').textContent = '⚠ ' + e.message;
+    document.getElementById('splash-status').style.color = '#ff6b6b';
+  }
+}
+
+// ── LOADERS ───────────────────────────────────────────────────
+async function loadMeets() {
+  const {data,error} = await db.from('meets').select('*').eq('season_year',2026).order('meet_date');
+  if (error) throw new Error('Meets: '+error.message);
+  MEETS = data;
+  activeMeet = MEETS.find(m=>m.is_active) || MEETS.at(-1) || null;
+  if (activeMeet) document.getElementById('active-meet-label').textContent = meetLabel(activeMeet);
+}
+
+async function loadAthletes() {
+  const {data,error} = await db.from('athletes')
+    .select('*, athlete_events(event_id)')
+    .eq('season_year',2026).eq('active',true)
+    .order('gender').order('last_name').order('first_name');
+  if (error) throw new Error('Athletes: '+error.message);
+  ATHLETES = data;
+  document.getElementById('stat-girls').textContent = ATHLETES.filter(a=>a.gender==='G').length;
+  document.getElementById('stat-boys').textContent  = ATHLETES.filter(a=>a.gender==='B').length;
+}
+
+async function loadEvents() {
+  const {data,error} = await db.from('events').select('*').order('sort_order');
+  if (error) throw new Error('Events: '+error.message);
+  EVENTS = data;
+}
+
+async function loadResults() {
+  const {data,error} = await db.from('results').select('*');
+  if (error) throw new Error('Results: '+error.message);
+  ALL_RESULTS = data;
+}
+
+async function checkSession() {
+  const {data:{session}} = await db.auth.getSession();
+  setUser(session?.user || null);
+  db.auth.onAuthStateChange((_e,s) => setUser(s?.user || null));
+}
+
+function setUser(u) {
+  currentUser = u;
+  const btn = document.getElementById('login-btn');
+  if (u) {
+    btn.textContent='✓'; btn.classList.add('authed');
+    document.getElementById('entry-auth-status').textContent = '✓ Signed in as '+u.email;
+  } else {
+    btn.textContent='🔒'; btn.classList.remove('authed');
+    document.getElementById('entry-auth-status').textContent = 'Sign in as coach to enter results';
+  }
+  renderEntry();
+}
+
+// ── HELPERS ───────────────────────────────────────────────────
+function athleteEventIds(a) { return (a.athlete_events||[]).map(ae=>ae.event_id); }
+function resultFor(aid,mid,eid) { return ALL_RESULTS.find(r=>r.athlete_id===aid&&r.meet_id===mid&&r.event_id===eid); }
+
+function fmtMark(r) {
+  if (!r) return '—';
+  if (r.mark_text) return r.mark_text;
+  if (r.mark_seconds!=null) return formatSec(parseFloat(r.mark_seconds));
+  return '—';
+}
+function formatSec(s) {
+  if (s==null||isNaN(s)) return '—';
+  if (s>=60) { const m=Math.floor(s/60); return m+':'+(s%60).toFixed(2).padStart(5,'0'); }
+  return s.toFixed(2);
+}
+function meetLabel(m) {
+  if (!m) return '—';
+  return new Date(m.meet_date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+// ── NAV ───────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  if (id==='roster')    renderRoster();
+  if (id==='events')    renderEventTabs();
+  if (id==='entry')     renderEntry();
+  if (id==='meets')     renderMeets();
+  if (id==='dashboard') renderDashboard();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+function renderDashboard() {
+  if (!activeMeet) return;
+  document.getElementById('hero-meet-name').textContent = activeMeet.name.toUpperCase();
+  const t = activeMeet.start_time
+    ? new Date('2000-01-01T'+activeMeet.start_time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
+    : '';
+  document.getElementById('hero-meet-detail').textContent = [t,activeMeet.location].filter(Boolean).join(' · ');
+
+  const meetPRs = ALL_RESULTS.filter(r=>r.meet_id===activeMeet.id&&r.is_pr);
+  document.getElementById('stat-prs').textContent   = meetPRs.length||'—';
+  document.getElementById('stat-meets').textContent = new Set(ALL_RESULTS.map(r=>r.meet_id)).size||'—';
+
+  const feed = document.getElementById('pr-feed');
+  if (!meetPRs.length) {
+    feed.innerHTML='<div class="empty-state"><div class="empty-icon">⭐</div>No PRs recorded for this meet yet</div>';
+    return;
+  }
+  feed.innerHTML = meetPRs.slice(0,15).map(r=>{
+    const a=ATHLETES.find(x=>x.id===r.athlete_id), ev=EVENTS.find(x=>x.id===r.event_id);
+    if (!a||!ev) return '';
+    return `<div class="pr-item" onclick="openAthlete('${a.id}')">
+      <div class="pr-star">⭐</div>
+      <div class="pr-info">
+        <div class="pr-athlete">${a.first_name} ${a.last_name.charAt(0)}</div>
+        <div class="pr-event">${ev.name}</div>
+      </div>
+      <div class="pr-mark">${fmtMark(r)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── ROSTER ────────────────────────────────────────────────────
+function setFilter(f) {
+  rosterFilter=f;
+  document.getElementById('filter-all').classList.toggle('active',f==='all');
+  document.getElementById('filter-g').classList.toggle('active',f==='G');
+  document.getElementById('filter-b').classList.toggle('active',f==='B');
+  renderRoster();
+}
+
+function renderRoster() {
+  const q=(document.getElementById('roster-search')?.value||'').toLowerCase();
+  let list=ATHLETES.filter(a=>{
+    if (q&&!(a.first_name+' '+a.last_name).toLowerCase().includes(q)) return false;
+    if (rosterFilter!=='all'&&a.gender!==rosterFilter) return false;
+    return true;
+  });
+  if (!list.length) {
+    document.getElementById('roster-list').innerHTML='<div class="empty-state"><div class="empty-icon">🔍</div>No athletes found</div>';
+    return;
+  }
+  const girls=list.filter(a=>a.gender==='G'), boys=list.filter(a=>a.gender==='B');
+  let html='';
+  if (girls.length&&boys.length) {
+    html='<div class="divider-label">🌟 Girls</div>'+girls.map(athleteRow).join('')
+        +'<div class="divider-label">⚡ Boys</div>'+boys.map(athleteRow).join('');
+  } else { html=list.map(athleteRow).join(''); }
+  document.getElementById('roster-list').innerHTML=html;
+}
+
+function athleteRow(a) {
+  const myRes=ALL_RESULTS.filter(r=>r.athlete_id===a.id);
+  const prCount=activeMeet?myRes.filter(r=>r.meet_id===activeMeet.id&&r.is_pr).length:0;
+  const evNames=EVENTS.filter(e=>athleteEventIds(a).includes(e.id)).map(e=>e.name);
+  const ini=a.first_name[0]+(a.last_name[0]||'');
+  return `<div class="athlete-item" onclick="openAthlete('${a.id}')">
+    <div class="athlete-avatar avatar-${a.gender.toLowerCase()}">${ini}</div>
+    <div class="athlete-info">
+      <div class="athlete-name">${a.first_name} ${a.last_name}</div>
+      <div class="athlete-events">${evNames.length?evNames.join(' · '):'No events assigned'}</div>
+    </div>
+    ${prCount?`<div class="athlete-pr-count">⭐ ${prCount} PR${prCount>1?'s':''}</div>`:'<div class="chevron">›</div>'}
+  </div>`;
+}
+
+function openAthlete(id) {
+  const a=ATHLETES.find(x=>x.id===id); if (!a) return;
+  document.getElementById('modal-name').textContent=a.first_name+' '+a.last_name;
+  document.getElementById('modal-gender').textContent=(a.gender==='G'?'⚡ Girls':'⚡ Boys')+' Track & Field';
+  const av=document.getElementById('modal-avatar');
+  av.className='modal-big-avatar avatar-'+a.gender.toLowerCase();
+  av.textContent=a.first_name[0]+(a.last_name[0]||'');
+
+  const myResults=ALL_RESULTS.filter(r=>r.athlete_id===a.id);
+  const usedEvIds=[...new Set(myResults.map(r=>r.event_id))];
+  const evs=EVENTS.filter(e=>usedEvIds.includes(e.id)).sort((x,y)=>x.sort_order-y.sort_order);
+
+  document.getElementById('modal-results').innerHTML = !evs.length
+    ? '<div class="empty-state"><div class="empty-icon">🏃</div>No results yet</div>'
+    : evs.map(ev=>{
+        const rows=MEETS.filter(m=>myResults.some(r=>r.event_id===ev.id&&r.meet_id===m.id))
+          .map(m=>({meet:meetLabel(m),r:myResults.find(x=>x.event_id===ev.id&&x.meet_id===m.id)}));
+        return `<div class="event-result-card">
+          <div class="event-result-header">${ev.name}</div>
+          ${rows.map(({meet,r})=>`<div class="result-row">
+            <div class="result-meet">${meet}</div>
+            <div class="result-mark ${r.is_pr?'pr':''}">${fmtMark(r)}</div>
+            ${r.is_pr?'<span class="pr-badge">PR</span>':''}
+          </div>`).join('')}
+        </div>`;
+      }).join('');
+  openModal('athlete-modal');
+}
+
+// ── EVENTS ────────────────────────────────────────────────────
+function renderEventTabs() {
+  const usedIds=new Set(ALL_RESULTS.map(r=>r.event_id));
+  const evs=EVENTS.filter(e=>usedIds.has(e.id));
+  if (!currentEventTab&&evs.length) currentEventTab=evs[0].id;
+  document.getElementById('event-tabs').innerHTML=evs.map(e=>`
+    <button class="event-tab ${e.id===currentEventTab?'active':''}"
+      onclick="selectEventTab('${e.id}',this)">
+      ${e.name} <span style="font-size:9px;opacity:.6">${e.gender==='G'?'♀':'♂'}</span>
+    </button>`).join('');
+  renderEventAthletes();
+}
+
+function selectEventTab(id,el) {
+  currentEventTab=id;
+  document.querySelectorAll('.event-tab').forEach(t=>t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderEventAthletes();
+}
+
+function renderEventAthletes() {
+  const ev=EVENTS.find(e=>e.id===currentEventTab); if (!ev) return;
+  const rows=ALL_RESULTS.filter(r=>r.event_id===ev.id&&r.mark_seconds!=null)
+    .map(r=>({r,athlete:ATHLETES.find(a=>a.id===r.athlete_id),meet:MEETS.find(m=>m.id===r.meet_id)}))
+    .filter(x=>x.athlete&&x.meet);
+  const best={};
+  rows.forEach(x=>{
+    const k=x.athlete.id;
+    const better=ev.event_type==='track'
+      ?(!best[k]||x.r.mark_seconds<best[k].r.mark_seconds)
+      :(!best[k]||x.r.mark_seconds>best[k].r.mark_seconds);
+    if (better) best[k]=x;
+  });
+  const sorted=Object.values(best).sort((a,b)=>
+    ev.event_type==='track'?a.r.mark_seconds-b.r.mark_seconds:b.r.mark_seconds-a.r.mark_seconds);
+  if (!sorted.length) {
+    document.getElementById('event-athletes-list').innerHTML=
+      '<div class="empty-state"><div class="empty-icon">🏁</div>No results recorded yet</div>';
+    return;
+  }
+  const ranks=['gold','silver','bronze'];
+  document.getElementById('event-athletes-list').innerHTML=sorted.map(({r,athlete,meet},i)=>`
+    <div class="event-athlete-row" onclick="openAthlete('${athlete.id}')">
+      <div class="rank-num ${ranks[i]||''}">${i+1}</div>
+      <div class="athlete-avatar avatar-${athlete.gender.toLowerCase()}"
+        style="width:34px;height:34px;font-size:13px;">
+        ${athlete.first_name[0]}${athlete.last_name[0]||''}
+      </div>
+      <div class="athlete-info">
+        <div class="athlete-name" style="font-size:15px;">${athlete.first_name} ${athlete.last_name}</div>
+        <div class="athlete-events">${meetLabel(meet)}</div>
+      </div>
+      <div class="event-mark">${fmtMark(r)}</div>
+    </div>`).join('');
+}
+
+// ── ENTRY ─────────────────────────────────────────────────────
+function renderEntry() {
+  if (!activeMeet) return;
+  document.getElementById('entry-meet-name').textContent=activeMeet.name.toUpperCase();
+  if (!currentUser) {
+    document.getElementById('entry-event-list').innerHTML=
+      `<div class="entry-locked">🔒 Sign in as a coach to enter results.<br><br>
+       <button class="login-submit" style="width:auto;padding:10px 28px;margin-top:8px;"
+         onclick="openLoginModal()">Sign In</button></div>`;
+    return;
+  }
+  const usedEvIds=new Set(ATHLETES.flatMap(a=>athleteEventIds(a)));
+  document.getElementById('entry-event-list').innerHTML=EVENTS.filter(e=>usedEvIds.has(e.id)).map(ev=>{
+    const total=ATHLETES.filter(a=>athleteEventIds(a).includes(ev.id)).length;
+    const done=ALL_RESULTS.filter(r=>r.event_id===ev.id&&r.meet_id===activeMeet.id).length;
+    return `<div class="entry-event-btn" onclick="openEntryEvent('${ev.id}')">
+      <div style="font-size:11px;width:18px;color:var(--gray);flex-shrink:0;">${ev.gender==='G'?'♀':'♂'}</div>
+      <div class="entry-event-name">${ev.name}</div>
+      <div class="entry-count" style="color:${done===total&&total>0?'var(--gold)':'var(--gray)'}">
+        ${done}/${total}
+      </div>
+      <div class="chevron">›</div>
+    </div>`;
+  }).join('');
+}
+
+function openEntryEvent(eventId) {
+  if (!currentUser){openLoginModal();return;}
+  const ev=EVENTS.find(e=>e.id===eventId);
+  entryEventId=eventId; entryMeetId=activeMeet.id;
+  entryAthletes=ATHLETES.filter(a=>athleteEventIds(a).includes(eventId));
+  document.getElementById('entry-modal-event').textContent=ev.name;
+  document.getElementById('entry-modal-meet').textContent=activeMeet.name;
+  document.getElementById('entry-modal-rows').innerHTML=entryAthletes.map((a,i)=>{
+    const ex=resultFor(a.id,activeMeet.id,eventId);
+    const val=ex?(ex.mark_text||formatSec(parseFloat(ex.mark_seconds))):'';
+    return `<div class="entry-row">
+      <div class="athlete-avatar avatar-${a.gender.toLowerCase()}"
+        style="width:30px;height:30px;font-size:12px;flex-shrink:0;">
+        ${a.first_name[0]}${a.last_name[0]||''}
+      </div>
+      <div class="entry-name">${a.first_name} ${a.last_name}</div>
+      <input class="entry-input" id="ei-${i}" value="${val}" placeholder="—">
+      ${ex?.is_pr?'<span style="font-size:16px;">⭐</span>':'<span style="width:20px;"></span>'}
+    </div>`;
+  }).join('');
+  openModal('entry-modal');
+}
+
+async function saveEntries() {
+  if (!currentUser) return;
+  const btn=document.getElementById('save-btn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Saving…';
+  const ev=EVENTS.find(e=>e.id===entryEventId);
+  const isField=ev.event_type==='field';
+  const upserts=[];
+  for (let i=0;i<entryAthletes.length;i++){
+    const val=document.getElementById('ei-'+i)?.value?.trim();
+    if (!val||val==='—') continue;
+    let mark_seconds=null,mark_text=null;
+    if (isField){mark_text=val;}
+    else{
+      const p=val.split(':');
+      mark_seconds=p.length===2?parseFloat(p[0])*60+parseFloat(p[1]):parseFloat(val);
+      if (isNaN(mark_seconds)) continue;
+    }
+    upserts.push({athlete_id:entryAthletes[i].id,meet_id:entryMeetId,event_id:entryEventId,mark_seconds,mark_text});
+  }
+  if (!upserts.length){showToast('No results to save');btn.disabled=false;btn.textContent='✓ Save Results';return;}
+  const {error}=await db.from('results').upsert(upserts,{onConflict:'athlete_id,meet_id,event_id'});
+  if (error){showToast('Error — '+error.message);}
+  else{
+    await loadResults(); renderDashboard(); renderEntry();
+    closeModal('entry-modal'); showToast(`✓ Saved ${upserts.length} result${upserts.length>1?'s':''}!`);
+  }
+  btn.disabled=false; btn.textContent='✓ Save Results';
+}
+
+// ── MEETS ─────────────────────────────────────────────────────
+function renderMeets() {
+  document.getElementById('meets-list').innerHTML=MEETS.map(m=>{
+    const d=new Date(m.meet_date+'T12:00:00');
+    const mon=d.toLocaleDateString('en-US',{month:'short'}).toUpperCase();
+    const day=d.getDate();
+    const rCount=ALL_RESULTS.filter(r=>r.meet_id===m.id).length;
+    const pCount=ALL_RESULTS.filter(r=>r.meet_id===m.id&&r.is_pr).length;
+    return `<div class="schedule-item ${m.is_active?'active-meet':''}" onclick="handleMeetTap('${m.id}')">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="background:${m.is_active?'var(--gold)':'var(--card2)'};
+          color:${m.is_active?'#0d2b1a':'var(--gray)'};
+          border:1px solid var(--border);border-radius:8px;padding:6px 10px;
+          text-align:center;min-width:48px;flex-shrink:0;">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:800;">${mon}</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;line-height:1;">${day}</div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;text-transform:uppercase;">${m.name}</div>
+          <div style="font-size:12px;color:var(--gray);margin-top:2px;">${m.location||''}${m.is_active?' · <span style="color:var(--gold)">Active ✓</span>':''}</div>
+          ${rCount?`<div style="font-size:11px;color:var(--gold);margin-top:3px;">${rCount} results · ${pCount} PRs</div>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function handleMeetTap(meetId) {
+  if (!currentUser){showToast('Sign in to change active meet');return;}
+  await db.from('meets').update({is_active:false}).neq('id',meetId);
+  await db.from('meets').update({is_active:true}).eq('id',meetId);
+  await loadMeets(); renderMeets(); renderDashboard();
+  showToast('Active meet updated ✓');
+}
+
+// ── AUTH ──────────────────────────────────────────────────────
+function openLoginModal()  { document.getElementById('login-modal').classList.add('open'); }
+function closeLoginModal() { document.getElementById('login-modal').classList.remove('open'); }
+
+async function doLogin() {
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-password').value;
+  document.getElementById('login-err').textContent='';
+  if (!email||!pass){document.getElementById('login-err').textContent='Enter email and password.';return;}
+  const btn=document.getElementById('login-submit');
+  btn.textContent='Signing in…'; btn.disabled=true;
+  const {error}=await db.auth.signInWithPassword({email,password:pass});
+  btn.textContent='Sign In'; btn.disabled=false;
+  if (error){document.getElementById('login-err').textContent=error.message;}
+  else{closeLoginModal();showToast('Welcome, Coach! ✓');document.getElementById('login-password').value='';}
+}
+
+document.getElementById('login-password').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('login-btn').addEventListener('dblclick',()=>{if(currentUser)db.auth.signOut();});
+
+// Kick everything off
+init();
+</script>
+</body>
+</html>
